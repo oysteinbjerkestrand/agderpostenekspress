@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agderposten Ekspress</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Inter, system-ui, -apple-system, sans-serif;
+            background: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .bounce-animation {
+            animation: bounce 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const stories = [
+            {
+                id: 1,
+                category: "NYHETER",
+                categoryColor: "#004B83",
+                title: "Klager etter gigantkontrakt til konkurrenten",
+                image: "https://vcdn.polarismedia.no/326eb613-eabc-4636-b2f3-9a92eaba5c44?fit=clip&q=80&tight=false&w=1000",
+                author: "Redaksjonen",
+                time: "2t siden",
+                position: "bottom"
+            },
+            {
+                id: 2,
+                category: "NYHETER",
+                categoryColor: "#004B83",
+                title: "Livsfarlig latskap: Dette kan gjøre at lappen ryker",
+                image: "https://vcdn.polarismedia.no/707568eb-5bbf-4968-8193-3e9ec512c63f?fit=clip&q=80&tight=false&w=1000",
+                author: "Redaksjonen",
+                time: "5t siden",
+                position: "middle"
+            },
+            {
+                id: 3,
+                category: "FOLK",
+                categoryColor: "#963500",
+                title: "Menn over 80 år spesielt utsatt for depresjon",
+                image: "https://vcdn.polarismedia.no/b47679ed-4ffc-4829-9b8f-dd32c4587639?fit=crop&q=80&tight=false&w=1000&h=667",
+                author: "Anne Berg",
+                time: "8t siden",
+                position: "bottom"
+            },
+            {
+                id: 4,
+                category: "NYHETER",
+                categoryColor: "#004B83",
+                title: "Brann i enebolig på Moy Moner",
+                image: "https://vcdn.polarismedia.no/07efbb9b-6f4f-4a55-822c-6d8b89c0feb7?fit=clip&q=80&tight=false&w=1000",
+                author: "Redaksjonen",
+                time: "16t siden",
+                position: "middle"
+            },
+            {
+                id: 5,
+                category: "NYHETER",
+                categoryColor: "#004B83",
+                title: "Bil dundret inn i butikk i Lillesand",
+                image: "https://vcdn.polarismedia.no/eac63799-4556-4dfb-b818-88d61cf12060?fit=clip&q=80&tight=false&w=1000",
+                author: "Redaksjonen",
+                time: "3d siden",
+                position: "top"
+            },
+            {
+                id: 6,
+                category: "SPORT",
+                categoryColor: "#1D2D4F",
+                title: "Braktap etter kollaps: – Mangler kvalitet",
+                image: "https://vcdn.polarismedia.no/26b8f36a-6092-4e71-ad76-bf3086be2226?fit=clip&q=80&tight=false&w=1000",
+                author: "Ole Hansen",
+                time: "1t siden",
+                position: "bottom"
+            }
+        ];
+
+        function AgderpostenEkspress() {
+            const [currentStory, setCurrentStory] = useState(0);
+            const [progress, setProgress] = useState(0);
+            const [isPlaying, setIsPlaying] = useState(true);
+
+            useEffect(() => {
+                if (!isPlaying) return;
+                const interval = setInterval(() => {
+                    setProgress(prev => {
+                        if (prev >= 100) {
+                            if (currentStory < stories.length - 1) {
+                                setCurrentStory(curr => curr + 1);
+                                return 0;
+                            }
+                            setIsPlaying(false);
+                            return 100;
+                        }
+                        return prev + 1.67;
+                    });
+                }, 100);
+                return () => clearInterval(interval);
+            }, [currentStory, isPlaying]);
+
+            const goToNext = () => {
+                if (currentStory < stories.length - 1) {
+                    setCurrentStory(curr => curr + 1);
+                    setProgress(0);
+                    setIsPlaying(true);
+                }
+            };
+
+            const goToPrevious = () => {
+                if (currentStory > 0) {
+                    setCurrentStory(curr => curr - 1);
+                    setProgress(0);
+                    setIsPlaying(true);
+                }
+            };
+
+            const current = stories[currentStory];
+
+            const getPositionStyles = () => {
+                const baseStyles = {
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    padding: '28px',
+                    zIndex: 15
+                };
+
+                switch(current.position) {
+                    case 'top':
+                        return { ...baseStyles, top: '100px' };
+                    case 'middle':
+                        return { ...baseStyles, top: '50%', transform: 'translateY(-50%)' };
+                    case 'bottom':
+                    default:
+                        return { ...baseStyles, bottom: 0 };
+                }
+            };
+
+            const getGradientStyle = () => {
+                switch(current.position) {
+                    case 'top':
+                        return 'linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.3) 40%, rgba(0,0,0,0) 100%)';
+                    case 'middle':
+                        return 'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.85) 30%, rgba(0,0,0,0.85) 70%, rgba(0,0,0,0) 100%)';
+                    case 'bottom':
+                    default:
+                        return 'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.2) 40%, rgba(0,0,0,0.9) 100%)';
+                }
+            };
+
+            return (
+                <div style={{width: '400px', height: '844px', position: 'relative', background: 'black', color: 'white', overflow: 'hidden', borderRadius: '20px', boxShadow: '0 20px 60px rgba(0,0,0,0.3)'}}>
+                    {/* Header */}
+                    <div style={{position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20, padding: '16px'}}>
+                        <div style={{display: 'flex', gap: '4px', marginBottom: '16px'}}>
+                            {stories.map((_, idx) => (
+                                <div key={idx} style={{flex: 1, height: '2px', background: 'rgba(255,255,255,0.3)', borderRadius: '2px', overflow: 'hidden'}}>
+                                    <div style={{height: '100%', background: 'white', width: idx < currentStory ? '100%' : idx === currentStory ? `${progress}%` : '0%', transition: 'width 0.1s linear'}} />
+                                </div>
+                            ))}
+                        </div>
+                        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+                            <div style={{display: 'flex', gap: '12px', alignItems: 'center'}}>
+                                <div style={{width: '40px', height: '40px', borderRadius: '50%', background: '#004B83', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                                    <svg viewBox="0 0 100 100" style={{width: '28px', height: '28px'}}>
+                                        <text x="50" y="72" fontSize="70" fill="white" textAnchor="middle" fontFamily="serif" fontWeight="bold">A</text>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div style={{display: 'flex', alignItems: 'baseline', gap: '6px'}}>
+                                        <span style={{fontSize: '14px', fontWeight: '800'}}>Agderposten</span>
+                                        <span style={{fontSize: '10px', fontWeight: '800', opacity: 0.6, letterSpacing: '0.05em'}}>EKSPRESS</span>
+                                    </div>
+                                    <div style={{fontSize: '12px', opacity: 0.7}}>{current.time}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Background Image */}
+                    <div 
+                        onClick={(e) => {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const x = e.clientX - rect.left;
+                            if (x < rect.width / 3) goToPrevious();
+                            else if (x > (rect.width * 2) / 3) goToNext();
+                            else setIsPlaying(!isPlaying);
+                        }}
+                        style={{
+                            position: 'relative', 
+                            height: '100%', 
+                            backgroundImage: `${getGradientStyle()}, url(${current.image})`, 
+                            backgroundSize: 'cover', 
+                            backgroundPosition: 'center',
+                            cursor: 'pointer'
+                        }} 
+                    />
+
+                    {/* Content (dynamic position) */}
+                    <div style={getPositionStyles()}>
+                        <span style={{
+                            display: 'inline-block', 
+                            padding: '8px 14px', 
+                            fontSize: '11px', 
+                            fontWeight: '800', 
+                            borderRadius: '20px', 
+                            marginBottom: '20px', 
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.05em',
+                            background: current.categoryColor
+                        }}>
+                            {current.category}
+                        </span>
+                        <h1 style={{
+                            fontSize: '36px', 
+                            fontWeight: '900', 
+                            marginBottom: '16px', 
+                            lineHeight: 1.1, 
+                            textShadow: '0 2px 12px rgba(0,0,0,0.5)'
+                        }}>
+                            {current.title}
+                        </h1>
+                        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end'}}>
+                            <div style={{fontSize: '13px', opacity: 0.75, fontWeight: '500'}}>
+                                Av {current.author}
+                            </div>
+                            <div style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px'}}>
+                                <button 
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        alert('Åpner saken...');
+                                    }}
+                                    style={{
+                                        background: current.categoryColor,
+                                        color: 'white',
+                                        border: 'none',
+                                        padding: '10px 20px',
+                                        borderRadius: '25px',
+                                        fontSize: '13px',
+                                        fontWeight: '700',
+                                        cursor: 'pointer',
+                                        boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+                                        transition: 'transform 0.2s',
+                                    }}
+                                    onMouseEnter={(e) => e.target.style.transform = 'scale(1.05)'}
+                                    onMouseLeave={(e) => e.target.style.transform = 'scale(1)'}
+                                >
+                                    Les saken →
+                                </button>
+                                <div style={{
+                                    fontSize: '10px', 
+                                    opacity: 0.6, 
+                                    fontWeight: '600',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '4px'
+                                }} className="bounce-animation">
+                                    <span>↑</span>
+                                    <span>Trykk eller sveip opp</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<AgderpostenEkspress />, document.getElementById('root'));
+    </script>
+</body>
+</html>
